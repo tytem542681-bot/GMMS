@@ -22,8 +22,8 @@ class Attendance extends Model
     protected $casts = [
         'check_in_date' => 'date',
         'check_out_date' => 'date',
-        'check_in_time' => 'datetime',
-        'check_out_time' => 'datetime',
+        'check_in_time' => 'time',
+        'check_out_time' => 'time',
         'duration_hours' => 'decimal:2',
     ];
 

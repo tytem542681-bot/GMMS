@@ -238,13 +238,29 @@ return redirect()->route('client.attendance')->with('success', 'Checked in succe
             return redirect()->route('client.dashboard')->with('error', 'No active check-in found to check out from.');
         }
         
-        $checkOutTime = now();
-        $checkInTime = $attendance->check_in_time;
-        $durationHours = $checkInTime->diffInMinutes($checkOutTime) / 60;
-        
+        $checkOutDate = now();
+        $checkInDate = $attendance->check_in_date ? \Carbon\Carbon::parse($attendance->check_in_date) : now();
+
+        // check_in_time/check_out_time are TIME columns => model casts them to time strings.
+        $checkInTime = \Carbon\Carbon::parse($attendance->check_in_time);
+        $checkOutTime = \Carbon\Carbon::parse($checkOutDate->format('H:i:s'));
+
+        // Combine date + time to calculate duration correctly
+        $checkInDateTime = \Carbon\Carbon::createFromFormat(
+            'Y-m-d H:i:s',
+            $checkInDate->format('Y-m-d') . ' ' . $checkInTime->format('H:i:s')
+        );
+
+        $checkOutDateTime = \Carbon\Carbon::createFromFormat(
+            'Y-m-d H:i:s',
+            $checkOutDate->format('Y-m-d') . ' ' . $checkOutTime->format('H:i:s')
+        );
+
+        $durationHours = $checkInDateTime->diffInMinutes($checkOutDateTime) / 60;
+
         $attendance->update([
-            'check_out_date' => $checkOutTime->toDateString(),
-            'check_out_time' => $checkOutTime,
+            'check_out_date' => $checkOutDate->toDateString(),
+            'check_out_time' => $checkOutDate->toTimeString(),
             'duration_hours' => round($durationHours, 2),
         ]);
         
